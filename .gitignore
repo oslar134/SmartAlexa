@@ -1,0 +1,20 @@
+# Local database and its SQLite side files
+smartalexa.db
+smartalexa.db-wal
+smartalexa.db-shm
+*.db
+*.db-wal
+*.db-shm
+
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments / editors
+.venv/
+venv/
+.idea/
+.vscode/

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SmartAlexa – lokal prototyp</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>SmartAlexa</h1>
+        <p class="subtitle">Lokal prototyp</p>
+      </div>
+
+      <form id="new-project-form" class="row">
+        <input id="new-project-name" placeholder="Nytt projekt..." autocomplete="off" aria-label="Nytt projektnamn">
+        <button type="submit">Skapa</button>
+      </form>
+
+      <ul id="project-list" class="projects"></ul>
+
+      <button id="delete-project" class="danger" hidden>Ta bort projekt</button>
+      <p class="hint">Allt sparas lokalt i SQLite. Inget skickas någonstans i MOCK-läge.</p>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <h2 id="project-title">Välj eller skapa ett projekt</h2>
+        <span id="mode-badge" class="badge">...</span>
+      </header>
+
+      <section id="chat-panel" hidden>
+        <div id="messages" class="messages"></div>
+        <form id="chat-form" class="composer">
+          <textarea id="chat-input" rows="2" placeholder="Skriv ett meddelande... (Enter skickar, Shift+Enter gör radbrytning)"></textarea>
+          <button type="submit">Skicka</button>
+        </form>
+      </section>
+
+      <section id="notes-panel" hidden class="notes-panel">
+        <h3>Anteckningar</h3>
+        <p class="hint">Anteckningar följer med som kontext när AI:n svarar.</p>
+        <ul id="notes-list" class="notes"></ul>
+        <form id="note-form" class="row">
+          <input id="note-input" placeholder="Spara en anteckning..." autocomplete="off" aria-label="Ny anteckning">
+          <button type="submit">Spara</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
