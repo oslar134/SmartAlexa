@@ -28,6 +28,8 @@ body {
   grid-template-columns: 290px 1fr;
   min-height: 100vh;
 }
+/* The car form needs room for registration + model year. */
+.app.cars-mode { grid-template-columns: 380px 1fr; }
 
 .sidebar {
   background: var(--panel);
@@ -42,8 +44,8 @@ body {
 .subtitle, .hint { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .hint { margin-top: auto; }
 
-.row { display: flex; gap: 8px; }
-.row input { flex: 1; min-width: 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.row input, .row select { flex: 1 1 100px; min-width: 0; }
 
 input, textarea, button {
   font: inherit;
@@ -65,6 +67,8 @@ button {
   border-color: var(--accent);
   cursor: pointer;
   white-space: nowrap;
+  /* A button must never be squeezed into an adjacent input in a flex row. */
+  flex-shrink: 0;
 }
 
 button:hover { filter: brightness(1.05); }
@@ -147,8 +151,161 @@ main { display: flex; flex-direction: column; min-width: 0; padding: 24px; gap: 
   white-space: pre-wrap;
 }
 
+/* Tabs and sidebar forms */
+.tabs { display: flex; gap: 6px; }
+.tab {
+  flex: 1;
+  background: transparent;
+  color: var(--muted);
+  border-color: var(--border);
+}
+.tab.active { background: var(--accent-soft); color: var(--accent); border-color: #cfe0ff; }
+.creation-form { display: grid; gap: 8px; width: 100%; min-width: 0; }
+/* Every child must stay inside the sidebar, even with long input placeholders. */
+.creation-form > * { min-width: 0; max-width: 100%; }
+.creation-form > button { width: 100%; display: block; margin: 0; white-space: normal; }
+/* Make it obvious that this form belongs to the left menu. */
+.sidebar .creation-form {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  background: #fafbfc;
+}
+button.secondary { background: transparent; color: var(--accent); border-color: #cfe0ff; }
+button.small { padding: 5px 9px; font-size: 12px; }
+button.danger.small { background: transparent; color: var(--danger); border-color: #efc7c3; }
+.backup-box { display: grid; gap: 4px; }
+.backup-box .hint { margin: 0; }
+
+/* Repair tree */
+.tree-panel { display: flex; flex-direction: column; gap: 12px; }
+.tree { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tree li.empty { color: var(--muted); font-size: 13px; padding: 8px; }
+
+/* Coloured system branches */
+.system-branch { --system-color: var(--border); display: grid; gap: 6px; }
+.system-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: var(--text);
+  border-color: transparent;
+  border-left: 4px solid var(--system-color);
+  border-radius: 8px;
+  padding: 8px 10px;
+  text-align: left;
+}
+.system-head .node-meta { margin-left: auto; }
+.system-head::after { content: "▾"; color: var(--muted); font-size: 12px; }
+.system-head.collapsed::after { content: "▸"; }
+.system-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--system-color);
+  flex-shrink: 0;
+}
+.system-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding-left: 14px; }
+.system-color-input {
+  width: 34px;
+  height: 26px;
+  padding: 2px;
+  flex: none;
+  cursor: pointer;
+}
+.system-children {
+  margin-top: 2px;
+  padding-left: 20px;
+  border-left: 2px solid var(--border);
+}
+
+.node-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 13px;
+}
+.tree-node.deleted > .node-card { opacity: 0.6; border-style: dashed; }
+.node-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.node-head strong { font-size: 14px; }
+.node-meta { font-size: 12px; color: var(--muted); }
+.node-description { margin: 7px 0 0; font-size: 14px; white-space: pre-wrap; line-height: 1.5; }
+.node-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.tree-children {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0 0 0 20px;
+  border-left: 2px solid var(--border);
+  display: grid;
+  gap: 8px;
+}
+.tree-children > li, .system-children > li { position: relative; }
+.tree-children > li::before, .system-children > li::before {
+  content: "";
+  position: absolute;
+  left: -20px;
+  top: 20px;
+  width: 20px;
+  border-top: 2px solid var(--border);
+}
+.attachments { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.attachment { display: inline-flex; align-items: flex-start; gap: 4px; }
+.attachment a { font-size: 13px; color: var(--accent); }
+.attachment img {
+  display: block;
+  width: 92px;
+  height: 92px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #fff;
+}
+.attachment button.small { padding: 2px 6px; line-height: 1; }
+
+/* Node form */
+.node-form, .attachment-form { display: grid; gap: 8px; }
+.node-row { flex-wrap: wrap; }
+.node-row input { flex: 1 1 150px; }
+.node-row input[type="date"] { flex: 0 1 155px; }
+.node-row input[type="number"] { flex: 0 1 95px; }
+.category-input { width: 100%; }
+.system-row select { flex: 1 1 180px; min-width: 0; }
+.reply-label {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+}
+.attachment-form input[type="file"] { flex: 1; min-width: 0; }
+
+/* Stats, search and Alexa simulator */
+.stats-bars { display: grid; gap: 8px; }
+.stat-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 130px) 1fr 70px;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.stat-track {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.stat-fill { height: 100%; border-radius: 99px; }
+.structured-save { margin-top: 8px; }
+.node-actions { flex-wrap: wrap; }
+.notes h4 { margin: 12px 0 4px; }
+#alexa-input { flex: 1 1 220px; min-width: 0; }
+
 @media (max-width: 760px) {
-  .app { grid-template-columns: 1fr; }
+  .app, .app.cars-mode { grid-template-columns: 1fr; }
   .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
   main { padding: 16px; }
+  .tree-children { padding-left: 12px; }
 }

@@ -14,20 +14,46 @@
         <p class="subtitle">Lokal prototyp</p>
       </div>
 
+      <div class="tabs" role="tablist" aria-label="Huvudflikar">
+        <button type="button" id="tab-projects" class="tab active" role="tab" aria-selected="true">Projekt</button>
+        <button type="button" id="tab-cars" class="tab" role="tab" aria-selected="false">Bilar</button>
+      </div>
+
       <form id="new-project-form" class="row">
         <input id="new-project-name" placeholder="Nytt projekt..." autocomplete="off" aria-label="Nytt projektnamn">
-        <button type="submit">Skapa</button>
+        <button type="submit">Skapa projekt</button>
+      </form>
+
+      <form id="new-car-form" class="creation-form" hidden>
+        <input id="new-car-name" placeholder="Ny bil, t.ex. Volvo V70" autocomplete="off" aria-label="Bilens namn">
+        <div class="row">
+          <input id="new-car-reg" placeholder="Regnummer" autocomplete="off" aria-label="Regnummer">
+          <input id="new-car-year" placeholder="Årsmodell" inputmode="numeric" autocomplete="off" aria-label="Årsmodell">
+        </div>
+        <button type="submit">Skapa bil</button>
       </form>
 
       <ul id="project-list" class="projects"></ul>
+      <ul id="car-list" class="projects" hidden></ul>
 
       <button id="delete-project" class="danger" hidden>Ta bort projekt</button>
+      <button id="delete-car" class="danger" hidden>Ta bort bil</button>
+
+      <div class="backup-box">
+        <button type="button" id="backup-button" class="secondary">Ta backup nu</button>
+        <p id="backup-status" class="hint">Bilder och databas sparas i en ZIP-fil.</p>
+      </div>
+
+      <form id="search-form" class="row" role="search">
+        <input id="search-input" placeholder="Sök i allt..." aria-label="Sök i allt">
+        <button type="submit" class="secondary small">Sök</button>
+      </form>
       <p class="hint">Allt sparas lokalt i SQLite. Inget skickas någonstans i MOCK-läge.</p>
     </aside>
 
     <main>
       <header class="topbar">
-        <h2 id="project-title">Välj eller skapa ett projekt</h2>
+        <h2 id="project-title">Välj eller skapa något</h2>
         <span id="mode-badge" class="badge">...</span>
       </header>
 
@@ -35,6 +61,7 @@
         <div id="messages" class="messages"></div>
         <form id="chat-form" class="composer">
           <textarea id="chat-input" rows="2" placeholder="Skriv ett meddelande... (Enter skickar, Shift+Enter gör radbrytning)"></textarea>
+          <button type="button" id="voice-mic" class="secondary" title="Tala i stället">🎤</button>
           <button type="submit">Skicka</button>
         </form>
       </section>
@@ -46,6 +73,69 @@
         <form id="note-form" class="row">
           <input id="note-input" placeholder="Spara en anteckning..." autocomplete="off" aria-label="Ny anteckning">
           <button type="submit">Spara</button>
+        </form>
+      </section>
+
+      <section id="stats-panel" hidden class="notes-panel">
+        <h3>Statistik</h3>
+        <p id="stats-summary" class="hint"></p>
+        <div id="stats-bars" class="stats-bars"></div>
+      </section>
+
+      <section id="alexa-panel" class="notes-panel">
+        <h3>Testa Alexa-kommando</h3>
+        <p class="hint">Skriv ett kommando som om du talade till en Echo Dot. Fungerar utan Alexa-enhet.</p>
+        <div class="row">
+          <input id="alexa-input" placeholder="T.ex. senaste reparation på Volvon" aria-label="Alexa-kommando">
+          <button type="button" id="alexa-run">Kör</button>
+        </div>
+        <p id="alexa-output" class="hint"></p>
+      </section>
+
+      <section id="search-panel" hidden class="notes-panel">
+        <h3>Sökresultat</h3>
+        <div id="search-results"></div>
+      </section>
+
+      <section id="tree-panel" hidden class="notes-panel tree-panel">
+        <h3>Reparationsträd</h3>
+        <p class="hint">Lägg till en händelse, och svara på en äldre post när något följer på den. Använd <strong>Bifoga fil</strong> på en post för bild eller kvitto.</p>
+        <ul id="tree-list" class="tree"></ul>
+
+        <form id="node-form" class="node-form">
+          <input id="node-parent-id" type="hidden">
+          <input id="node-edit-id" type="hidden">
+          <p id="node-parent-label" class="reply-label" hidden></p>
+          <div class="row node-row">
+            <input id="node-title" placeholder="Titel, t.ex. Bytte bromsskivor" aria-label="Titel" required>
+            <input id="node-performed-at" type="date" aria-label="Datum">
+            <input id="node-mileage" type="number" min="0" placeholder="km" aria-label="Mätarställning">
+            <input id="node-cost" type="number" min="0" placeholder="kr" aria-label="Kostnad">
+          </div>
+          <div class="row system-row">
+            <select id="node-system" class="category-input" aria-label="System"></select>
+            <button type="button" id="toggle-new-system" class="secondary small">+ Nytt system</button>
+          </div>
+          <div id="new-system-form" class="row" hidden>
+            <input id="new-system-name" placeholder="Namn, t.ex. Bränsle" aria-label="Systemnamn">
+            <input id="new-system-color" type="color" value="#2f6fed" aria-label="Systemfärg">
+            <button type="button" id="add-system">Lägg till</button>
+          </div>
+          <textarea id="node-description" rows="3" placeholder="Vad hände? Vad gjordes?"></textarea>
+          <div class="row">
+            <button type="submit" id="node-submit">Spara reparation</button>
+            <button type="button" id="node-cancel-reply" class="secondary" hidden>Avbryt svar</button>
+            <button type="button" id="node-cancel-edit" class="secondary" hidden>Avbryt redigering</button>
+          </div>
+        </form>
+
+        <form id="attachment-form" class="attachment-form" hidden>
+          <p id="attachment-target" class="hint"></p>
+          <div class="row">
+            <input id="attachment-file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" aria-label="Bild eller kvitto" required>
+            <button type="submit">Bifoga</button>
+            <button type="button" id="attachment-cancel" class="secondary">Avbryt</button>
+          </div>
         </form>
       </section>
     </main>

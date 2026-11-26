@@ -6,6 +6,10 @@ smartalexa.db-shm
 *.db-wal
 *.db-shm
 
+# Local attachments and backups
+data/
+backups/
+
 # Secrets
 .env
 

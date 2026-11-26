@@ -31,6 +31,14 @@ _load_dotenv()
 
 DB_PATH = Path(os.getenv("SMARTALEXA_DB", str(ROOT / "smartalexa.db"))).expanduser()
 
+# Bilder, kvitton och backupar ligger bredvid databasen. På så sätt flyttas
+# hela datasetet med ett enda SMARTALEXA_DB-byte (och testerna får en egen kopia).
+DATA_DIR = Path(os.getenv("SMARTALEXA_DATA_DIR", str(DB_PATH.parent / "data"))).expanduser()
+ATTACHMENTS_DIR = DATA_DIR / "attachments"
+BACKUP_DIR = Path(os.getenv("SMARTALEXA_BACKUP_DIR", str(DB_PATH.parent / "backups"))).expanduser()
+MAX_UPLOAD_BYTES = int(os.getenv("SMARTALEXA_MAX_UPLOAD_BYTES", str(20 * 1024 * 1024)))
+KEEP_BACKUPS = int(os.getenv("SMARTALEXA_KEEP_BACKUPS", "7"))
+
 HOST = os.getenv("SMARTALEXA_HOST", "127.0.0.1")
 PORT = int(os.getenv("SMARTALEXA_PORT", "8000"))
 
@@ -38,12 +46,24 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 GEMINI_TIMEOUT = float(os.getenv("GEMINI_TIMEOUT", "20"))
 
-# Mock mode is used automatically when no API key is present. It lets you test
-# the whole project/chat flow without internet access or an API key.
-MOCK_MODE = (
-    os.getenv("SMARTALEXA_MOCK", "").lower() in {"1", "true", "yes", "on"}
-    or not GEMINI_API_KEY
-)
-
 MAX_HISTORY = int(os.getenv("SMARTALEXA_MAX_HISTORY", "12"))
 MAX_BODY_BYTES = 1024 * 1024  # 1 MB request bodies are plenty for chat messages.
+
+# AI provider. "mock" needs nothing; "gemini" needs GEMINI_API_KEY and internet.
+# Ollama/other local models can be added later without touching the rest of the app.
+_force_mock = os.getenv("SMARTALEXA_MOCK", "").lower() in {"1", "true", "yes", "on"}
+AI_PROVIDER = os.getenv("AI_PROVIDER", "").strip().lower() or (
+    "mock" if (_force_mock or not GEMINI_API_KEY) else "gemini"
+)
+if AI_PROVIDER not in {"mock", "gemini"}:
+    raise ValueError(f"Okänd AI_PROVIDER: {AI_PROVIDER} (välj mock eller gemini)")
+MOCK_MODE = AI_PROVIDER == "mock"
+
+# Optional hardening when the server is reached through Tailscale later.
+API_TOKEN = os.getenv("SMARTALEXA_TOKEN", "").strip()
+TLS_CERT = Path(os.getenv("SMARTALEXA_TLS_CERT", "")).expanduser() if os.getenv("SMARTALEXA_TLS_CERT") else None
+TLS_KEY = Path(os.getenv("SMARTALEXA_TLS_KEY", "")).expanduser() if os.getenv("SMARTALEXA_TLS_KEY") else None
+
+# Backup on shutdown and, optionally, on a timer while the server is running.
+BACKUP_ON_EXIT = os.getenv("SMARTALEXA_BACKUP_ON_EXIT", "1").lower() in {"1", "true", "yes", "on"}
+BACKUP_INTERVAL_MINUTES = int(os.getenv("SMARTALEXA_BACKUP_INTERVAL", "0"))
